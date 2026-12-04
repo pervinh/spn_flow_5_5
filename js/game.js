@@ -9,33 +9,20 @@ console.log("game.js is working");
     let answers = [];
     let word = "";
     let gt = ["CROWLEY","SAM","MARY","DEAN","CASTIEL"];
+    let colorMap = {
+        "red_cell": "#FF0000",
+        "blue_cell": "#0000FF",
+        "green_cell": "#00FF00",
+        "pink_cell": "#5d12b3",
+        "orange_cell": "#FFA500"
+    };
+    let colorIndex = 0;
 
 function printFinalResults(){
     document.querySelectorAll('.cell').forEach((element, index) => {
         let cell = document.querySelectorAll('.cell')[index];
         cell.textContent = element.dataset.letter;
     });
-    document.querySelectorAll('.red_cell').forEach((element, index) => {
-        redcell = document.querySelectorAll('.red_cell')[index];
-        redcell.textContent = element.dataset.letter;
-    });
-    document.querySelectorAll('.blue_cell').forEach((element, index) => {
-        let bluecell = document.querySelectorAll('.blue_cell')[index];
-        bluecell.textContent = element.dataset.letter;
-    });
-    document.querySelectorAll('.green_cell').forEach((element, index) => {
-        let greencell = document.querySelectorAll('.green_cell')[index];
-        greencell.textContent = element.dataset.letter;
-    });
-    document.querySelectorAll('.pink_cell').forEach((element, index) => {
-        let pinkcell = document.querySelectorAll('.pink_cell')[index];
-        pinkcell.textContent = element.dataset.letter;
-    });
-    document.querySelectorAll('.orange_cell').forEach((element, index) => {
-        let orangecell = document.querySelectorAll('.orange_cell')[index];
-        orangecell.textContent = element.dataset.letter;
-    });
-    //alert("Congratulations! You found all the words!");
     }
 
 function isWrongColor(cell1,cell2){
@@ -91,26 +78,6 @@ function resetGame() {
         let cell = document.querySelectorAll('.cell')[index];
         cell.textContent = [];
     });
-    document.querySelectorAll('.red_cell').forEach((element, index) => {
-        redcell = document.querySelectorAll('.red_cell')[index];
-        redcell.textContent = [];
-    });
-    document.querySelectorAll('.blue_cell').forEach((element, index) => {
-        let bluecell = document.querySelectorAll('.blue_cell')[index];
-        bluecell.textContent = [];
-    });
-    document.querySelectorAll('.green_cell').forEach((element, index) => {
-        let greencell = document.querySelectorAll('.green_cell')[index];
-        greencell.textContent = [];
-    });
-    document.querySelectorAll('.pink_cell').forEach((element, index) => {
-        let pinkcell = document.querySelectorAll('.pink_cell')[index];
-        pinkcell.textContent = [];
-    });
-    document.querySelectorAll('.orange_cell').forEach((element, index) => {
-        let orangecell = document.querySelectorAll('.orange_cell')[index];
-        orangecell.textContent = [];
-    });
 }
 function resetCell(cell) {
     cell.removeClass("selected");
@@ -142,12 +109,15 @@ function resetFlow(selectedFlow) {
 }
 
 $(document).ready(function() {
+    startGame();
     $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").mousedown(function(event) {
         event.preventDefault();
         isDragging = true;
         console.log("mousedown event triggered");
         selectedCell = $(event.currentTarget);
-        selectedColor = selectedCell.css("background-color");
+        colorIndex = answers.length % Object.keys(colorMap).length;
+        selectedColor = colorMap[Object.keys(colorMap)[colorIndex]];
+        selectedCell.css("background-color", selectedColor);
         if ((selectedCell.length && selectedCell[0] !== lastSelectedCell) && (!selectedCell.hasClass("selected"))){
             lastSelectedCell = selectedCell[0];
             selectedLetters.push(selectedCell.data("letter"));
@@ -191,7 +161,11 @@ $(document).ready(function() {
             console.log("mouseup event triggered");
             let finalCell = $(event.currentTarget);
             
-            if((finalCell .hasClass("cell")) || isWrongColor($(lastSelectedCell), finalCell)){
+            //if((finalCell .hasClass("cell")) || isWrongColor($(lastSelectedCell), finalCell)){
+            //    resetFlow(currentFlow);
+            //    finalCell = null;
+            //}
+            if(finalCell .hasClass("cell")){
                 resetFlow(currentFlow);
                 finalCell = null;
             }
@@ -200,9 +174,11 @@ $(document).ready(function() {
                 if (isNeighbor($(lastSelectedCell), finalCell)) {
                     selectedLetters.push(finalCell.data("letter"));
                     finalCell.css("border", "3px white solid");
+                    finalCell.css("background-color", selectedColor);
                     lastSelectedCell = finalCell[0];
                     finalCell.addClass("selected");
                     currentFlow.push([finalCell.data("row"), finalCell.data("col")]);
+
                     if (selectedLetters.length > 1) {
                         word  = selectedLetters.join("");
                         answers.push(word);

@@ -2,7 +2,28 @@ console.log("grid.js is working");
 let board = document.getElementById("game-container");
 let gridSize = 5; 
 let letters = ["C","R","Y","C","A","R","A","A","M","S","O","M","S","I","T","W","Y","L","E","N","L","E","D","E","A"]; 
-
+function startGame(){
+    document.querySelectorAll('.red_cell').forEach((element, index) => {
+        redcell = document.querySelectorAll('.red_cell')[index];
+        redcell.textContent = element.dataset.letter;
+    });
+    document.querySelectorAll('.blue_cell').forEach((element, index) => {
+        let bluecell = document.querySelectorAll('.blue_cell')[index];
+        bluecell.textContent = element.dataset.letter;
+    });
+    document.querySelectorAll('.green_cell').forEach((element, index) => {
+        let greencell = document.querySelectorAll('.green_cell')[index];
+        greencell.textContent = element.dataset.letter;
+    });
+    document.querySelectorAll('.pink_cell').forEach((element, index) => {
+        let pinkcell = document.querySelectorAll('.pink_cell')[index];
+        pinkcell.textContent = element.dataset.letter;
+    });
+    document.querySelectorAll('.orange_cell').forEach((element, index) => {
+        let orangecell = document.querySelectorAll('.orange_cell')[index];
+        orangecell.textContent = element.dataset.letter;
+    });
+}
 for (let i = 0; i < gridSize; i++) {
     for (let j = 0; j < gridSize; j++) {
         const cell = document.createElement("div");    
@@ -30,3 +51,6 @@ for (let i = 0; i < gridSize; i++) {
         board.appendChild(cell);
     }
 }
+
+startGame();
+
