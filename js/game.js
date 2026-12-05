@@ -117,8 +117,8 @@ $(document).ready(function() {
         selectedCell = $(event.currentTarget);
         colorIndex = answers.length % Object.keys(colorMap).length;
         selectedColor = colorMap[Object.keys(colorMap)[colorIndex]];
-        selectedCell.css("background-color", selectedColor);
         if ((selectedCell.length && selectedCell[0] !== lastSelectedCell) && (!selectedCell.hasClass("selected"))){
+            selectedCell.css("background-color", selectedColor);
             lastSelectedCell = selectedCell[0];
             selectedLetters.push(selectedCell.data("letter"));
             selectedCell.addClass("selected");
@@ -166,6 +166,11 @@ $(document).ready(function() {
             //    finalCell = null;
             //}
             if(finalCell .hasClass("cell")){
+                resetFlow(currentFlow);
+                finalCell = null;
+            }
+
+            else if (finalCell.hasClass("selected")) {
                 resetFlow(currentFlow);
                 finalCell = null;
             }
