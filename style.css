@@ -4,8 +4,15 @@ body {
     font-family: Arial, sans-serif;
     text-align: center;
 }
+.game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
 
-#game-container {
+.grid-container {
     display: grid;
     grid-template-columns: repeat(5, 100px);
     grid-template-rows: repeat(5, 100px);
@@ -14,6 +21,20 @@ body {
     align-items: center;
     margin-top: 20px;
     position: relative;
+}
+
+.reset-button{
+    width: 500px !important;
+    height: 100px;
+    font-size: 50px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    background-color: #008000;
+    color: rgb(255, 255, 255);
+    border-radius: 10px;
+    border: 2px solid #ffffff;
 }
 
 .cell {
@@ -124,24 +145,7 @@ body {
     -webkit-user-drag: none;
 }
 
-#reset-button{
-    width: 300px;
-    height: 100px;
-    font-size: 50px;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    cursor: pointer;
-    background-color: #008000;
-        display: flex;
-    color: rgb(255, 255, 255);
-    border-radius: 10px;
-    border: 2px solid #ffffff;
-    position: absolute;
-    top: calc(70% + 0px);
-    left: 50%;
-    transform: translateX(-50%);
-}
+
 
 
 button {
@@ -151,7 +155,7 @@ button {
     cursor: pointer;
     border: 1px solid #4CAF50;
     border-radius: 5px;
-    background-color: #4CAF50;
+    background-color: #3b042249;
     color: white;
 }
 

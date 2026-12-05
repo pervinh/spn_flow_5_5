@@ -1,5 +1,5 @@
 console.log("grid.js is working");
-let board = document.getElementById("game-container");
+let board = document.getElementById("grid-container");
 let gridSize = 5; 
 let letters = ["C","R","Y","C","A","R","A","A","M","S","O","M","S","I","T","W","Y","L","E","N","L","E","D","E","A"]; 
 function startGame(){
