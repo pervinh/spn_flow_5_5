@@ -24,7 +24,7 @@ body {
 }
 
 .reset-button{
-    width: 500px !important;
+    width: 500px;
     height: 100px;
     font-size: 50px;
     align-items: center;
@@ -32,6 +32,20 @@ body {
     text-align: center;
     cursor: pointer;
     background-color: #008000;
+    color: rgb(255, 255, 255);
+    border-radius: 10px;
+    border: 2px solid #ffffff;
+}
+
+.score-display {
+    width: 580px;
+    height: 60px;
+    font-size: 50px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    background-color: #b12209;
     color: rgb(255, 255, 255);
     border-radius: 10px;
     border: 2px solid #ffffff;

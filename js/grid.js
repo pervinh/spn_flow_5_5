@@ -1,5 +1,5 @@
 console.log("grid.js is working");
-let board = document.getElementById("grid-container");
+let gameBoard = document.getElementById("grid-container");
 let gridSize = 5; 
 let letters = ["C","R","Y","C","A","R","A","A","M","S","O","M","S","I","T","W","Y","L","E","N","L","E","D","E","A"]; 
 function startGame(){
@@ -48,7 +48,7 @@ for (let i = 0; i < gridSize; i++) {
         cell.dataset.letter = letters[i * gridSize + j]; 
         cell.dataset.row = i;
         cell.dataset.col = j;
-        board.appendChild(cell);
+        gameBoard.appendChild(cell);
     }
 }
 

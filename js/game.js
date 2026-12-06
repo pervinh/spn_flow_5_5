@@ -1,22 +1,28 @@
 console.log("game.js is working");
+let isDragging = false;
+let selectedCell = null;
+let lastSelectedCell = null;
+let selectedColor = null;
+let selectedLetters = [];
+let currentFlow = [];
+let answers = [];
+let word = "";
+let gt = ["CROWLEY","SAM","MARY","DEAN","CASTIEL"];
+let colorMap = {
+    "red_cell": "#FF0000",
+    "blue_cell": "#0000FF",
+    "green_cell": "#00FF00",
+    "pink_cell": "#5d12b3",
+    "orange_cell": "#FFA500"
+};
+let colorIndex = 0;
+let previousFlows = [];
+let numberOfRemovedFlows = 0;
+let answerColorIndices = [];
+let scoreText = "";
+let numberOfAllAnswers = 0;
 
-    let isDragging = false;
-    let selectedCell = null;
-    let lastSelectedCell = null;
-    let selectedColor = null;
-    let selectedLetters = [];
-    let currentFlow = [];
-    let answers = [];
-    let word = "";
-    let gt = ["CROWLEY","SAM","MARY","DEAN","CASTIEL"];
-    let colorMap = {
-        "red_cell": "#FF0000",
-        "blue_cell": "#0000FF",
-        "green_cell": "#00FF00",
-        "pink_cell": "#5d12b3",
-        "orange_cell": "#FFA500"
-    };
-    let colorIndex = 0;
+
 
 function printFinalResults(){
     document.querySelectorAll('.cell').forEach((element, index) => {
@@ -71,12 +77,15 @@ function resetGame() {
     word = "";
     lastSelectedCell = null;
     isDragging = false;
+    previousFlows.length = 0;
     $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").removeClass("selected");
     $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").css("background-color", "");
     $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").css("border", "");
         document.querySelectorAll('.cell').forEach((element, index) => {
         let cell = document.querySelectorAll('.cell')[index];
         cell.textContent = [];
+    updateAnswerCount();
+    numberOfAllAnswers = 0;
     });
 }
 function resetCell(cell) {
@@ -109,14 +118,16 @@ function resetFlow(selectedFlow) {
 }
 
 $(document).ready(function() {
-    startGame();
+    updateAnswerCount();
     $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").mousedown(function(event) {
         event.preventDefault();
         isDragging = true;
         console.log("mousedown event triggered");
         selectedCell = $(event.currentTarget);
-        colorIndex = answers.length % Object.keys(colorMap).length;
+        //console.log("current answers", answers);
+        colorIndex = numberOfAllAnswers % Object.keys(colorMap).length; 
         selectedColor = colorMap[Object.keys(colorMap)[colorIndex]];
+        //numberOfRemovedFlows = 0;
         if ((selectedCell.length && selectedCell[0] !== lastSelectedCell) && (!selectedCell.hasClass("selected"))){
             selectedCell.css("background-color", selectedColor);
             lastSelectedCell = selectedCell[0];
@@ -124,10 +135,25 @@ $(document).ready(function() {
             selectedCell.addClass("selected");
             selectedCell.css("border", "3px white solid");
             currentFlow.push([selectedCell.data("row"), selectedCell.data("col")]);
-            console.log("Selected letters:", selectedLetters);
+            //console.log("Selected letters:", selectedLetters);
         }
-        //event.stopPropagation(); 
-        //console.log("mousedown event triggered");
+        else if (selectedCell.hasClass("selected")) {
+            console.log("Cell is already selected. Resetting the flow.");
+            console.log("Previous flows before reset:", previousFlows);
+            console.log("Answers before reset:", answers);
+            const flowToRemoveIndex = previousFlows.findIndex(flow => flow.some(cell => cell[0] === selectedCell.data("row") && cell[1] === selectedCell.data("col")));
+            if (flowToRemoveIndex !== -1) {
+                const flowToRemove = previousFlows[flowToRemoveIndex];
+                resetFlow(flowToRemove);
+                console.log("Reset flow index:", flowToRemoveIndex);
+                previousFlows.splice(flowToRemoveIndex, 1);
+                answers.splice(flowToRemoveIndex, 1);
+                //answers[flowToRemoveIndex] = null; // Mark the answer as null instead of removing it
+                console.log("Removed flow:", flowToRemove);
+                console.log("Updated answers:", answers);
+                updateAnswerCount();
+            }
+        }
     });
 
     $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").mousemove((event) => {
@@ -142,7 +168,7 @@ $(document).ready(function() {
                         cell.css("background-color", selectedColor);
                         cell.css("border", "3px white solid");
                         selectedLetters.push(cell.data("letter"));
-                        console.log("Selected letters:", selectedLetters);
+                        //console.log("Selected letters:", selectedLetters);
                         cell.addClass("selected");
                         currentFlow.push([cell.data("row"), cell.data("col")]);
                     }
@@ -188,9 +214,15 @@ $(document).ready(function() {
                         word  = selectedLetters.join("");
                         answers.push(word);
                         selectedLetters.length = 0;
-                        console.log("Selected word:", word)
+                        //console.log("Selected word:", word)
+                        previousFlows.push(currentFlow.slice());
+                        //console.log("Previous flows:", previousFlows);
                         currentFlow.length = 0;
+                        console.log(answers); 
+                        updateAnswerCount(); 
+                        numberOfAllAnswers++;                
                     }
+
                     if ($(".cell").length === $(".cell.selected").length) {
                         console.log("Final answers:", answers);
                         checkFinalResults(answers);
