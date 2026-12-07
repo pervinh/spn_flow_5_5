@@ -1,56 +1,83 @@
 console.log("grid.js is working");
 let gameBoard = document.getElementById("grid-container");
-let gridSize = 5; 
-let letters = ["C","R","Y","C","A","R","A","A","M","S","O","M","S","I","T","W","Y","L","E","N","L","E","D","E","A"]; 
+let gridSize = 11; 
+let letters = ["","","","","","","","","","","",
+   "", "G","T","O","M","Z","A","R","U","S","D",
+"","O","N","E","B","A","G","E","R","R","E",
+"","O","O","T","S","L","N","T","S","I","S",
+"","D","B","Y","E","S","A","H","I","A","P",
+"","M","E","T","U","T","R","E","N","I","U",
+"","E","N","S","C","K","I","T","G","R","O",
+"","D","T","R","E","A","N","R","A","P","Y",
+"","N","A","N","I","D","T","T","E","N","H",
+"","U","L","G","M","E","H","H","E","D","T",
+"","F","S","I","I","D","D","L","E","W","I"]; 
 function startGame(){
-    document.querySelectorAll('.red_cell').forEach((element, index) => {
-        redcell = document.querySelectorAll('.red_cell')[index];
-        redcell.textContent = element.dataset.letter;
+    document.querySelectorAll('.cell').forEach((element, index) => {
+        cell = document.querySelectorAll('.cell')[index];
+        //if (cell.classList.contains("bookend")) {
+        //    cell.style.backgroundColor = bookendColor;}
+        cell.textContent = element.dataset.letter;
+        //showLetters(false);
     });
-    document.querySelectorAll('.blue_cell').forEach((element, index) => {
-        let bluecell = document.querySelectorAll('.blue_cell')[index];
-        bluecell.textContent = element.dataset.letter;
-    });
-    document.querySelectorAll('.green_cell').forEach((element, index) => {
-        let greencell = document.querySelectorAll('.green_cell')[index];
-        greencell.textContent = element.dataset.letter;
-    });
-    document.querySelectorAll('.pink_cell').forEach((element, index) => {
-        let pinkcell = document.querySelectorAll('.pink_cell')[index];
-        pinkcell.textContent = element.dataset.letter;
-    });
-    document.querySelectorAll('.orange_cell').forEach((element, index) => {
-        let orangecell = document.querySelectorAll('.orange_cell')[index];
-        orangecell.textContent = element.dataset.letter;
-    });
-}
-for (let i = 0; i < gridSize; i++) {
-    for (let j = 0; j < gridSize; j++) {
-        const cell = document.createElement("div");    
-        if ((i === 0 && j === 2) || (i === 2 && j === 1)) {
-            cell.classList.add("red_cell");
-        } 
-        else if ((i === 0 && j === 0) || (i === 3 && j === 1)) {
-            cell.classList.add("blue_cell");
-        }
-        else if ((i === 4 && j === 2) || (i === 3 && j === 4)) {
-            cell.classList.add("green_cell");
-        }
-        else if ((i === 0 && j === 3) || (i === 3 && j === 2)) {
-            cell.classList.add("pink_cell");
-        }       
-        else if ((i === 1 && j === 3) || (i === 2 && j === 2)) {
-            cell.classList.add("orange_cell");
-        }   
-        else{
-            cell.classList.add("cell");
-        }
-        cell.dataset.letter = letters[i * gridSize + j]; 
-        cell.dataset.row = i;
-        cell.dataset.col = j;
-        gameBoard.appendChild(cell);
-    }
+
 }
 
+for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+        const cell = document.createElement("div");  
+        if (i == 0 && j == 0) {
+        //empty corner cell, do nothing
+        }
+        if (i == 0) {
+            cell.classList.add("row-header");
+            cell.textContent = j;
+        } 
+        else if (j == 0) {
+            cell.classList.add("col-header");
+            cell.textContent = i;
+        }
+        else {         
+            if ((i === 1 && j === 1) || (i === 2 && j === 8)){
+                cell.classList.add("bookend");
+                cell.dataset.bookendIndex = 0;
+            }
+            else if((i===3 && j===5) || (i===6 && j===8)){
+                cell.classList.add("bookend");
+                cell.dataset.bookendIndex = 1;
+            }
+            else if((i===1 && j===10) || (i===6 && j===9)){
+                cell.classList.add("bookend");
+                cell.dataset.bookendIndex = 2;
+            }
+            else if((i===7 && j===3) || (i===9 && j===2)){
+                cell.classList.add("bookend");
+                cell.dataset.bookendIndex = 3;
+            }
+            else if((i===6 && j===3) || (i===5 && j===10)){
+                cell.classList.add("bookend");
+                cell.dataset.bookendIndex = 4;
+            }
+            else if((i===3 && j===7) || (i===7 && j===9)){
+                cell.classList.add("bookend");
+                cell.dataset.bookendIndex = 5;
+            }
+            else if((i===8 && j===7) || (i===9 && j===9)) {
+                cell.classList.add("bookend");
+                cell.dataset.bookendIndex = 6;
+            }
+            else if((i===1 && j===2) || (i===2 && j===3)) {
+                cell.classList.add("bookend");
+                cell.dataset.bookendIndex = 7;
+            }
+            cell.classList.add("cell");
+            cell.dataset.letter = letters[i * gridSize + j]; 
+            cell.dataset.row = i-1;
+            cell.dataset.col = j-1;
+        }
+        gameBoard.appendChild(cell);       
+    }
+}
 startGame();
+showLetters(false);
 

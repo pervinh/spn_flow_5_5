@@ -7,35 +7,66 @@ let selectedLetters = [];
 let currentFlow = [];
 let answers = [];
 let word = "";
-let gt = ["CROWLEY","SAM","MARY","DEAN","CASTIEL"];
-let colorMap = {
-    "red_cell": "#FF0000",
-    "blue_cell": "#0000FF",
-    "green_cell": "#00FF00",
-    "pink_cell": "#5d12b3",
-    "orange_cell": "#FFA500"
-};
+let gt = ["GOODBYESTRANGER","TOMBSTONE","LAZARUSRISING","DESPAIR","THEEND",
+    "THETRAP","STUCKINTHEMIDDLEWITHYOU","READINGISFUNDEMENTAL"];
 let colorIndex = 0;
 let previousFlows = [];
 let numberOfRemovedFlows = 0;
 let answerColorIndices = [];
 let scoreText = "";
 let numberOfAllAnswers = 0;
+let bookendColorMap = [
+    "#008000", // Green
+    "#FF0000", // Red
+    "#0000FF", // Blue
+    "#aa1e35", // Pink
+    "#FFA500",  // Orange
+    "#6205f7",  // Yellow
+    "#800080",  // Purple
+    "#415757",  // Cyan
+];
+let ColorMap = {
+    "G": "#008000", // Green
+    "R": "#FF0000", // Red
+    "B": "#0000FF", // Blue
+    "P": "#aa1e35", // Pink
+    "O": "#FFA500",  // Orange
+    "Y": "#6205f7",  // Yellow
+    "M": "#800080",  // Purple
+    "C": "#415757",  // Cyan
+};
 
 
-
+function colorBookEnds() {
+    document.querySelectorAll('.cell.bookend').forEach((cell) => {
+        const bookendColorIndex = Number(cell.dataset.bookendIndex);
+        cell.style.backgroundColor = bookendColorMap[bookendColorIndex];
+    });
+}
+function showLetters(condition){
+    if(!condition){
+        document.querySelectorAll('.cell:not(.bookend)').forEach(cell => {
+        cell.style.color = "transparent";
+        });
+    }
+    else{
+        document.querySelectorAll('.cell:not(.bookend)').forEach(cell => {
+        cell.style.color = "";
+        });
+    }
+}
 function printFinalResults(){
     document.querySelectorAll('.cell').forEach((element, index) => {
         let cell = document.querySelectorAll('.cell')[index];
-        cell.textContent = element.dataset.letter;
+        showLetters(true);
     });
     }
 
-function isWrongColor(cell1,cell2){
-    if (cell2.hasClass("red_cell") || cell2.hasClass("blue_cell") || cell2.hasClass("green_cell") || cell2.hasClass("pink_cell") || cell2.hasClass("orange_cell")){
+function checkColor(cell1,cell2){
+    if (cell2.hasClass("bookend")){
         let currentColor = cell2.css("background-color");
         let previousColor = cell1.css("background-color");
-        return currentColor !== previousColor;
+        return currentColor == previousColor;
     }
     else{
         return false;
@@ -55,21 +86,11 @@ function isNeighbor(cell1, cell2) {
 }
 
 function checkFinalResults(words){
-    reverse_gt = gt.map(word => word.split("").reverse().join(""));
-    check_count = 0;
-    for (let i = 0; i < words.length; i++) {
-        if (gt.includes(words[i]) || reverse_gt.includes(words[i])) {
-            check_count++;
-            console.log(words[i] + " is a valid word!");
-        }
-        else {
-            console.log(words[i] + " is not a valid word.");
-        }
-        if (check_count === gt.length) {
-            console.log("All words found!");
-            printFinalResults();
-        }
-    }
+    const normalize = word => word.toLowerCase().split('').sort().join('');
+    const normalizedWords = new Set(words.map(normalize));
+    const result = gt.every(word => normalizedWords.has(normalize(word)));
+    showLetters(true);
+    alert("Congratulations");
 }
 function resetGame() {
     selectedLetters.length = 0;
@@ -78,19 +99,25 @@ function resetGame() {
     lastSelectedCell = null;
     isDragging = false;
     previousFlows.length = 0;
-    $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").removeClass("selected");
-    $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").css("background-color", "");
-    $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").css("border", "");
-        document.querySelectorAll('.cell').forEach((element, index) => {
-        let cell = document.querySelectorAll('.cell')[index];
-        cell.textContent = [];
+    $(".cell").removeClass("selected");
+    $(".cell").css("background-color", "");
+    $(".cell").css("border", "");
+    //$(".cell.bookend").css("background-color", bookendColor);
+        //document.querySelectorAll('.cell').forEach((element, index) => {
+        //let cell = document.querySelectorAll('.cell')[index];
+        //cell.textContent = [];
     updateAnswerCount();
     numberOfAllAnswers = 0;
-    });
+    colorBookEnds();
+    showLetters(false);
 }
 function resetCell(cell) {
     cell.removeClass("selected");
     cell.css("background-color", "");
+    if (cell.hasClass("bookend")) {
+        const bookendColorIndex = Number(cell[0].dataset.bookendIndex);
+        cell.css("background-color", bookendColorMap[bookendColorIndex]);
+    }
     cell.css("border", "");
     cell.textContent = "";
     selectedLetters.length = 0;
@@ -102,32 +129,21 @@ function resetFlow(selectedFlow) {
         let row = selectedFlow[i][0];
         let col = selectedFlow[i][1];
         let cell = $(".cell[data-row='" + row + "'][data-col='" + col + "']");
-        resetCell(cell);
-        let redcell = $(".red_cell[data-row='" + row + "'][data-col='" + col + "']");
-        resetCell(redcell);
-        let bluecell = $(".blue_cell[data-row='" + row + "'][data-col='" + col + "']");
-        resetCell(bluecell);
-        let greencell = $(".green_cell[data-row='" + row + "'][data-col='" + col + "']");
-        resetCell(greencell);
-        let pinkcell = $(".pink_cell[data-row='" + row + "'][data-col='" + col + "']");
-        resetCell(pinkcell);
-        let orangecell = $(".orange_cell[data-row='" + row + "'][data-col='" + col + "']");
-        resetCell(orangecell);
+        resetCell(cell);       
     }
 
 }
 
 $(document).ready(function() {
+    colorBookEnds();
     updateAnswerCount();
-    $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").mousedown(function(event) {
+    showLetters(false);
+    $(".cell").mousedown(function(event) {
         event.preventDefault();
         isDragging = true;
         console.log("mousedown event triggered");
         selectedCell = $(event.currentTarget);
-        //console.log("current answers", answers);
-        colorIndex = numberOfAllAnswers % Object.keys(colorMap).length; 
-        selectedColor = colorMap[Object.keys(colorMap)[colorIndex]];
-        //numberOfRemovedFlows = 0;
+        selectedColor = selectedCell.css("background-color");
         if ((selectedCell.length && selectedCell[0] !== lastSelectedCell) && (!selectedCell.hasClass("selected"))){
             selectedCell.css("background-color", selectedColor);
             lastSelectedCell = selectedCell[0];
@@ -156,14 +172,14 @@ $(document).ready(function() {
         }
     });
 
-    $(".cell, .red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").mousemove((event) => {
+    $(".cell").mousemove((event) => {
         event.preventDefault();
         if (isDragging) {
             console.log("mousemove event triggered");
             const cell = $(event.currentTarget);
-            if (!cell.hasClass("selected") && !cell.hasClass("red_cell") && !cell.hasClass("blue_cell") && !cell.hasClass("green_cell") && !cell.hasClass("pink_cell") && !cell.hasClass("orange_cell")) {
+            if (!cell.hasClass("selected") && !cell.hasClass("bookend")) {
                 if ((cell.length && cell[0] !== lastSelectedCell) ){
-                    if (isNeighbor($(lastSelectedCell), cell) && !isWrongColor($(lastSelectedCell), cell)) {
+                    if (isNeighbor($(lastSelectedCell), cell)) {
                         lastSelectedCell = cell[0];
                         cell.css("background-color", selectedColor);
                         cell.css("border", "3px white solid");
@@ -180,25 +196,28 @@ $(document).ready(function() {
         }
     });
     // Relase Mouse Event
-    $(".cell,.red_cell, .blue_cell, .green_cell, .pink_cell, .orange_cell").mouseup(function() {
+    $(".cell").mouseup(function() {
         event.preventDefault();
         if (isDragging) {
             isDragging = false;
             console.log("mouseup event triggered");
             let finalCell = $(event.currentTarget);
-            
-            //if((finalCell .hasClass("cell")) || isWrongColor($(lastSelectedCell), finalCell)){
-            //    resetFlow(currentFlow);
-            //    finalCell = null;
-            //}
-            if(finalCell .hasClass("cell")){
+                   
+            if(!finalCell.hasClass("bookend")){
                 resetFlow(currentFlow);
                 finalCell = null;
+                console.log("exit1")
+            }
+            else if((finalCell.hasClass("bookend")) && !checkColor($(lastSelectedCell), finalCell)){
+                resetFlow(currentFlow);
+                finalCell = null;
+                console.log("exit2")
             }
 
             else if (finalCell.hasClass("selected")) {
                 resetFlow(currentFlow);
                 finalCell = null;
+                console.log("exit3")
             }
 
             else if ((finalCell.length && finalCell[0] !== lastSelectedCell) && (!finalCell.hasClass("selected"))){
