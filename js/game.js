@@ -89,8 +89,14 @@ function checkFinalResults(words){
     const normalize = word => word.toLowerCase().split('').sort().join('');
     const normalizedWords = new Set(words.map(normalize));
     const result = gt.every(word => normalizedWords.has(normalize(word)));
-    showLetters(true);
-    alert("Congratulations");
+    console.log(result);
+    if(result){
+        showLetters(true);
+        alert("Congratulations :)");
+    }
+    else{
+        alert("some answers are wrong :(")
+    }
 }
 function resetGame() {
     selectedLetters.length = 0;
