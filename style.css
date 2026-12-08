@@ -5,14 +5,18 @@ body {
     text-align: center;
 }
 .game-container {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    column-gap: 0px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 20px;
+    gap: 5px;
 }
 
 .grid-container {
+    grid-row: 2;
+    grid-column: 2;
     display: grid;
     grid-template-columns: 30px repeat(10, 80px);
     grid-template-rows: 30px repeat(10, 80px);
@@ -24,6 +28,8 @@ body {
 }
 
 .reset-button{
+    grid-row: 3;
+    grid-column: 2;
     display: flex;
     margin: 20px auto;
     left: 17.5px;
@@ -42,15 +48,17 @@ body {
 }
 
 .score-display {
+    grid-row: 1;
+    grid-column: 2;
     display: flex;
-    left: 42.5px;
+    margin: 20px auto;
+    left: 100.5px;
     width: 580px;
     height: 60px;
     font-size: 50px;
     align-items: center;
     justify-content: center;
     text-align: center;
-    cursor: pointer;
     background-color: #b12209;
     color: rgb(255, 255, 255);
     border-radius: 10px;
@@ -75,14 +83,22 @@ body {
     -webkit-user-drag: none;
 }
 
-button {
-    margin-top: 20px;
-    padding: 10px 20px;
+.hints-display {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: end;
+    height: auto;
+    width: 600px;
+    align-items: right;
+    justify-content: right;
+    text-align: left;
     font-size: 25px;
-    cursor: pointer;
-    border: 1px solid #4CAF50;
-    border-radius: 5px;
-    background-color: #3b042249;
-    color: white;
 }
 
+.instructions-display{
+    grid-row: 2;
+    grid-column: 3;
+    align-self: end;
+    height: auto;
+    width: 600px;
+}

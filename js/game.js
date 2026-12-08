@@ -15,6 +15,7 @@ let numberOfRemovedFlows = 0;
 let answerColorIndices = [];
 let scoreText = "";
 let numberOfAllAnswers = 0;
+let gameOver = false;
 let bookendColorMap = [
     "#008000", // Green
     "#FF0000", // Red
@@ -55,12 +56,6 @@ function showLetters(condition){
         });
     }
 }
-function printFinalResults(){
-    document.querySelectorAll('.cell').forEach((element, index) => {
-        let cell = document.querySelectorAll('.cell')[index];
-        showLetters(true);
-    });
-    }
 
 function checkColor(cell1,cell2){
     if (cell2.hasClass("bookend")){
@@ -92,7 +87,11 @@ function checkFinalResults(words){
     console.log(result);
     if(result){
         showLetters(true);
+        gameOver = true;
+        setTimeout(() => {
         alert("Congratulations :)");
+    }, 100);
+
     }
     else{
         alert("some answers are wrong :(")
@@ -116,6 +115,7 @@ function resetGame() {
     numberOfAllAnswers = 0;
     colorBookEnds();
     showLetters(false);
+    gameOver = false;
 }
 function resetCell(cell) {
     cell.removeClass("selected");
@@ -145,6 +145,9 @@ $(document).ready(function() {
     updateAnswerCount();
     showLetters(false);
     $(".cell").mousedown(function(event) {
+        if (gameOver){
+            return;
+        }
         event.preventDefault();
         isDragging = true;
         console.log("mousedown event triggered");
