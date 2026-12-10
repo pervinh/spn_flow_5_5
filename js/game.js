@@ -7,15 +7,16 @@ let selectedLetters = [];
 let currentFlow = [];
 let answers = [];
 let word = "";
-let gt = ["GOODBYESTRANGER","TOMBSTONE","LAZARUSRISING","DESPAIR","THEEND",
-    "THETRAP","STUCKINTHEMIDDLEWITHYOU","READINGISFUNDEMENTAL"];
+let gt = ["GOODBYESTRANGER","LAZARUSRISING","DESPAIR","READINGISFUNDEMENTAL","STUCKINTHEMIDDLEWITHYOU","THETRAP","THEEND","TOMBSTONE"];
 let colorIndex = 0;
+let flowIndex = 0;
 let previousFlows = [];
 let numberOfRemovedFlows = 0;
 let answerColorIndices = [];
 let scoreText = "";
 let numberOfAllAnswers = 0;
 let gameOver = false;
+let showLettersInFlow = false;
 let bookendColorMap = [
     "#008000", // Green
     "#FF0000", // Red
@@ -57,6 +58,8 @@ function showLetters(condition){
     }
 }
 
+
+
 function checkColor(cell1,cell2){
     if (cell2.hasClass("bookend")){
         let currentColor = cell2.css("background-color");
@@ -90,11 +93,12 @@ function checkFinalResults(words){
         gameOver = true;
         setTimeout(() => {
         alert("Congratulations :)");
-    }, 100);
-
+        }, 100);
     }
     else{
-        alert("some answers are wrong :(")
+        setTimeout(() => {
+        alert("some answers are wrong :(");
+        }, 100);
     }
 }
 function resetGame() {
@@ -111,11 +115,14 @@ function resetGame() {
         //document.querySelectorAll('.cell').forEach((element, index) => {
         //let cell = document.querySelectorAll('.cell')[index];
         //cell.textContent = [];
+    //document.querySelectorAll('.counter-cell').textContent = 
     updateAnswerCount();
     numberOfAllAnswers = 0;
     colorBookEnds();
     showLetters(false);
-    gameOver = false;
+    showHintLetters();
+    gameOver = false;  
+   // restartCounterText();
 }
 function resetCell(cell) {
     cell.removeClass("selected");
@@ -123,6 +130,9 @@ function resetCell(cell) {
     if (cell.hasClass("bookend")) {
         const bookendColorIndex = Number(cell[0].dataset.bookendIndex);
         cell.css("background-color", bookendColorMap[bookendColorIndex]);
+    }
+    else{
+        cell.css("color", "transparent");
     }
     cell.css("border", "");
     cell.textContent = "";
@@ -135,16 +145,18 @@ function resetFlow(selectedFlow) {
         let row = selectedFlow[i][0];
         let col = selectedFlow[i][1];
         let cell = $(".cell[data-row='" + row + "'][data-col='" + col + "']");
-        resetCell(cell);       
+        resetCell(cell);
+        currentFlow = []; 
+        showHintLetters();      
     }
-
 }
 
 $(document).ready(function() {
     colorBookEnds();
     updateAnswerCount();
     showLetters(false);
-    $(".cell").mousedown(function(event) {
+    showHintLetters();
+    $(".cell.bookend").mousedown(function(event) {
         if (gameOver){
             return;
         }
@@ -160,6 +172,8 @@ $(document).ready(function() {
             selectedCell.addClass("selected");
             selectedCell.css("border", "3px white solid");
             currentFlow.push([selectedCell.data("row"), selectedCell.data("col")]);
+            flowIndex = selectedCell[0].dataset.bookendIndex;
+            //updateCounterText(flowIndex,currentFlow.length);
             //console.log("Selected letters:", selectedLetters);
         }
         else if (selectedCell.hasClass("selected")) {
@@ -170,6 +184,7 @@ $(document).ready(function() {
             if (flowToRemoveIndex !== -1) {
                 const flowToRemove = previousFlows[flowToRemoveIndex];
                 resetFlow(flowToRemove);
+                //updateCounterText(flowIndex,0);
                 console.log("Reset flow index:", flowToRemoveIndex);
                 previousFlows.splice(flowToRemoveIndex, 1);
                 answers.splice(flowToRemoveIndex, 1);
@@ -196,6 +211,10 @@ $(document).ready(function() {
                         //console.log("Selected letters:", selectedLetters);
                         cell.addClass("selected");
                         currentFlow.push([cell.data("row"), cell.data("col")]);
+                        //updateCounterText(flowIndex,currentFlow.length);
+                        if(showLettersInFlow){
+                            cell.css("color","");
+                        }
                     }
                     else{
                         resetFlow(currentFlow);
@@ -213,17 +232,20 @@ $(document).ready(function() {
             let finalCell = $(event.currentTarget);
                    
             if(!finalCell.hasClass("bookend")){
+                //updateCounterText(flowIndex,0);
                 resetFlow(currentFlow);
                 finalCell = null;
                 console.log("exit1")
             }
             else if((finalCell.hasClass("bookend")) && !checkColor($(lastSelectedCell), finalCell)){
+                //updateCounterText(flowIndex,0);
                 resetFlow(currentFlow);
                 finalCell = null;
                 console.log("exit2")
             }
 
             else if (finalCell.hasClass("selected")) {
+                //updateCounterText(flowIndex,0);
                 resetFlow(currentFlow);
                 finalCell = null;
                 console.log("exit3")
@@ -239,6 +261,7 @@ $(document).ready(function() {
                     currentFlow.push([finalCell.data("row"), finalCell.data("col")]);
 
                     if (selectedLetters.length > 1) {
+                       //updateCounterText(flowIndex,currentFlow.length);
                         word  = selectedLetters.join("");
                         answers.push(word);
                         selectedLetters.length = 0;
@@ -248,7 +271,7 @@ $(document).ready(function() {
                         currentFlow.length = 0;
                         console.log(answers); 
                         updateAnswerCount(); 
-                        numberOfAllAnswers++;                
+                        numberOfAllAnswers++;            
                     }
 
                     if ($(".cell").length === $(".cell.selected").length) {

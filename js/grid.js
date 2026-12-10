@@ -1,6 +1,7 @@
 console.log("grid.js is working");
 let gameBoard = document.getElementById("grid-container");
 let gridSize = 11; 
+let hintLetters = true;
 let letters = ["","","","","","","","","","","",
    "", "G","T","O","M","Z","A","R","U","S","D",
 "","O","N","E","B","A","G","E","R","R","E",
@@ -20,8 +21,25 @@ function startGame(){
         cell.textContent = element.dataset.letter;
         //showLetters(false);
     });
-
 }
+function showHintLetters() {
+    if (hintLetters) {
+        const hintCells = [
+            [2, 3], [3, 0], [4, 4], [5, 4], [3,9],
+            [4, 5], [8, 2], [8, 3], [9, 5], [4,0]
+        ];
+        hintCells.forEach(([row, col]) => {
+            const cell = document.querySelector(
+                `.cell[data-row="${row}"][data-col="${col}"]`
+            );
+
+            if (cell) {
+                cell.style.color = "";
+            }
+        });
+    }
+}
+
 
 for (let i = 0; i < gridSize; i++) {
     for (let j = 0; j < gridSize; j++) {
@@ -78,6 +96,8 @@ for (let i = 0; i < gridSize; i++) {
         gameBoard.appendChild(cell);       
     }
 }
+
+
 startGame();
-showLetters(false);
+//showLetters(false);
 
